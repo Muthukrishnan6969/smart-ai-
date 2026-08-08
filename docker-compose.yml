@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: smartreco-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=smartreco
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - smartreco-network
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: smartreco-ai
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+    networks:
+      - smartreco-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartreco-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/smartreco
+      - JWT_SECRET=smartreco_super_secret_jwt_key_2026_production
+      - AI_SERVICE_URL=http://ai-service:8000
+      - CLIENT_URL=http://localhost:5173
+    depends_on:
+      - mongodb
+      - ai-service
+    networks:
+      - smartreco-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smartreco-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - smartreco-network
+
+volumes:
+  mongo_data:
+
+networks:
+  smartreco-network:
+    driver: bridge

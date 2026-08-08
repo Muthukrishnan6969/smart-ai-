@@ -1,0 +1,24 @@
+{
+  "name": "smart-reco-monorepo",
+  "version": "1.0.0",
+  "description": "SmartReco - AI-Powered Personalized Product Recommendation System",
+  "scripts": {
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "build:frontend": "npm run build --prefix frontend",
+    "build:backend": "npm run build --prefix backend",
+    "start:backend": "npm start --prefix backend"
+  },
+  "keywords": [
+    "ai",
+    "recommendation-engine",
+    "machine-learning",
+    "fastapi",
+    "react",
+    "typescript",
+    "express",
+    "mongodb"
+  ],
+  "author": "SmartReco Team",
+  "license": "MIT"
+}

@@ -1,0 +1,50 @@
+services:
+  # 1. AI Intent & Recommendation Microservice (FastAPI + scikit-learn)
+  - type: web
+    name: smartreco-ai
+    runtime: python
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+
+  # 2. Backend API Gateway (Node.js + Express + TypeScript)
+  - type: web
+    name: smartreco-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_SERVICE_URL
+        fromService:
+          name: smartreco-ai
+          type: web
+          property: host
+      - key: CLIENT_URL
+        sync: false
+
+  # 3. Frontend Web Application (React + Vite SPA)
+  - type: web
+    name: smartreco-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
